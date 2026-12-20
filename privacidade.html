@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidade &amp; Cookies — @cuponsdanina</title>
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#FAF8F5" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <main class="page-shell">
+    <a class="back-link" href="./">← Voltar para a vitrine @cuponsdanina</a>
+
+    <article class="legal-card">
+      <h1>Política de Privacidade e Cookies</h1>
+      <p><strong>Última atualização:</strong> Dezembro de 2026 · Responsável: <strong>@cuponsdanina</strong></p>
+
+      <h2>1. Quem somos e divulgação de afiliado</h2>
+      <p>
+        Esta página é uma vitrine independente de curadoria de produtos e cupons de moda feminina (<strong>@cuponsdanina</strong>).
+        Participamos do Programa de Afiliados da Shopee Brasil: quando você clica em um produto e realiza uma compra dentro do site ou app da Shopee, podemos receber uma comissão, sem qualquer custo adicional para você. Não temos vínculo societário nem representamos oficialmente a marca Shopee.
+      </p>
+
+      <h2>2. Quais dados coletamos e por quê</h2>
+      <ul>
+        <li>
+          <strong>Dados fornecidos voluntariamente no formulário VIP:</strong> nome, WhatsApp ou e-mail e categorias de interesse. Usamos essas informações exclusivamente para enviar avisos de cupons, reposição de estoque e novidades da vitrine, mediante seu consentimento expresso (Art. 7º, I da LGPD).
+        </li>
+        <li>
+          <strong>Dados de navegação e cookies (apenas com seu aceite):</strong> quando você aceita os cookies no banner da página, podemos utilizar ferramentas de análise e mensuração como Google Analytics 4 (GA4), Meta Pixel, TikTok Pixel e Pinterest Tag para entender quais produtos e categorias geram mais interesse e criar públicos de anúncios relevantes.
+        </li>
+        <li>
+          <strong>Parâmetros de origem (UTM):</strong> registramos de forma agregada qual rede social ou vídeo trouxe sua visita para melhorar nossa curadoria de conteúdo.
+        </li>
+      </ul>
+
+      <h2>3. Controle de cookies e revogação</h2>
+      <p>
+        Nenhum pixel de marketing é carregado antes da sua autorização no banner de cookies. Você pode alterar ou revogar sua preferência a qualquer momento clicando no botão abaixo ou em <em>"Gerenciar cookies"</em> no rodapé da página inicial.
+      </p>
+      <p>
+        <button type="button" class="btn-secondary" id="reset-consent-btn">
+          Redefinir minha preferência de cookies
+        </button>
+      </p>
+
+      <h2>4. Armazenamento e compartilhamento</h2>
+      <p>
+        Os envios do formulário VIP são processados pela infraestrutura do provedor de hospedagem (Netlify Forms) com criptografia HTTPS. Não vendemos nem cedemos seus dados pessoais a terceiros. Ao clicar em um produto, você será direcionado ao ambiente oficial da Shopee, que possui sua própria Política de Privacidade.
+      </p>
+
+      <h2>5. Seus direitos (LGPD — Lei nº 13.709/2018)</h2>
+      <p>
+        Você pode solicitar a qualquer momento a confirmação, acesso, correção ou exclusão definitiva dos seus dados da nossa lista VIP enviando uma mensagem direta pelo Instagram ou TikTok oficial <strong>@cuponsdanina</strong>.
+      </p>
+    </article>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const btn = document.getElementById("reset-consent-btn");
+      const toast = document.getElementById("toast");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        try {
+          localStorage.removeItem("cuponsdanina_consent_v1");
+        } catch (_) {}
+        if (toast) {
+          toast.textContent = "Preferências limpas! Ao voltar à vitrine, você poderá escolher novamente.";
+          toast.classList.add("is-visible");
+          setTimeout(() => toast.classList.remove("is-visible"), 3000);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

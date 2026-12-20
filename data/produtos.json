@@ -1,0 +1,78 @@
+[
+  {
+    "codigo": "02",
+    "slug": "regata-alca-fina-bojo",
+    "titulo": "Regata Alça Fina Poliamida com Bojo",
+    "categoria": "Básicos",
+    "preco_ref": "R$ 44,95",
+    "nota": "4,9",
+    "vendas": "+60 mil vendas",
+    "dica_nina": "Dispensa sutiã e não fica transparente (até no branco!). Modelagem justa: na dúvida, peça 1 nº acima.",
+    "badge": "Mais pedido",
+    "imagem": "assets/img/p02-regata-bojo.webp",
+    "link_afiliado": "https://s.shopee.com.br/9pgnQjyB7B",
+    "tags": [
+      "regata",
+      "branca",
+      "bojo",
+      "poliamida",
+      "basico",
+      "clean girl",
+      "sem sutia",
+      "alca fina",
+      "ladyka"
+    ],
+    "ativo": true,
+    "destaque": true
+  },
+  {
+    "codigo": "01",
+    "slug": "calca-flare-balance-blackout",
+    "titulo": "Calça Flare Balance Blackout (Loja Oficial)",
+    "categoria": "Fitness",
+    "preco_ref": "R$ 59,90",
+    "nota": "4,9",
+    "vendas": "+8 mil vendas",
+    "dica_nina": "Zero transparência, não gruda pelo e veste super bem em altas (1,65m–1,72m). 38/40 costuma pedir M.",
+    "badge": "Loja Oficial",
+    "imagem": "assets/img/p01-calca-flare.webp",
+    "link_afiliado": "https://s.shopee.com.br/9fNNHHO6B1",
+    "tags": [
+      "calca",
+      "flare",
+      "bailarina",
+      "fitness",
+      "academia",
+      "blackout",
+      "altas",
+      "pink urban",
+      "zero transparencia"
+    ],
+    "ativo": true,
+    "destaque": false
+  },
+  {
+    "codigo": "03",
+    "slug": "conjunto-fitness-frente-unica",
+    "titulo": "Conjunto Fitness Top Frente Única + Short c/ Bolso",
+    "categoria": "Fitness",
+    "preco_ref": "R$ 56,96",
+    "nota": "4,8",
+    "vendas": "+6 mil vendas",
+    "dica_nina": "2 bolsos laterais que cabem celular grande. Prefira cores escuras (Marrom Café ou Preto) para zero transparência.",
+    "badge": "Em breve",
+    "imagem": "assets/img/p01-calca-flare.webp",
+    "link_afiliado": "",
+    "tags": [
+      "conjunto",
+      "fitness",
+      "short",
+      "bolso",
+      "frente unica",
+      "academia",
+      "suplex"
+    ],
+    "ativo": false,
+    "destaque": false
+  }
+]

@@ -1,0 +1,54 @@
+# ============================================================================
+# NETLIFY CONFIG — @cuponsdanina
+# ============================================================================
+
+# Rotas curtas de produto (/01, /02, /03...) mantendo UTMs intactas
+[[redirects]]
+  from = "/01"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/1"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/02"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/2"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/03"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/3"
+  to = "/index.html"
+  status = 200
+
+# Headers de segurança básicos
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Cache longo para imagens otimizadas
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000, immutable"
+
+# Catálogo sempre fresco ao publicar produto novo
+[[headers]]
+  for = "/data/*"
+  [headers.values]
+    Cache-Control = "public, max-age=60"
