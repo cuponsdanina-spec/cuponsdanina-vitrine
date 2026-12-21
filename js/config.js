@@ -13,16 +13,16 @@ window.NINA_CONFIG = {
     avatar: "assets/img/nina-avatar.webp"
   },
 
-  // Grupo ou Canal VIP no WhatsApp
+  // Canal VIP no WhatsApp (sem spam — só looks testados e cupons reais)
   // Enquanto "url" estiver vazio (""), o banner leva suavemente ao formulário VIP abaixo.
-  // Assim que criar o grupo/canal, cole o link de convite em "url".
+  // Assim que criar o Canal no WhatsApp, cole o link de convite em "url".
   whatsappVip: {
     enabled: true,
-    url: "", // Ex.: "https://chat.whatsapp.com/SEU_CODIGO" ou link do Canal WhatsApp
-    title: "Grupo VIP de Cupons no WhatsApp",
-    subtitle: "Alertas de cupom relâmpago, peças virais e reposição de estoque",
-    ctaDirect: "Entrar grátis",
-    ctaWaitlist: "Quero entrar"
+    url: "", // Ex.: "https://whatsapp.com/channel/SEU_CODIGO"
+    title: "Canal VIP da Nina no WhatsApp",
+    subtitle: "Sem spam: só looks testados, reposições e cupons reais da semana",
+    ctaDirect: "Seguir canal",
+    ctaWaitlist: "Quero avisos"
   },
 
   // Links das redes sociais (deixe "" para ocultar alguma rede)
