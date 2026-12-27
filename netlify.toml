@@ -2,6 +2,47 @@
 # NETLIFY CONFIG — @cuponsdanina
 # ============================================================================
 
+# Links curtos por rede: /ig (bio) e /ig/02 (produto). Redirecionam com as UTMs completas.
+[[redirects]]
+  from = "/ig"
+  to = "/?utm_source=instagram&utm_medium=bio&utm_campaign=perfil"
+  status = 302
+
+[[redirects]]
+  from = "/ig/:codigo"
+  to = "/:codigo?utm_source=instagram&utm_medium=reels&utm_campaign=:codigo"
+  status = 302
+
+[[redirects]]
+  from = "/tt"
+  to = "/?utm_source=tiktok&utm_medium=bio&utm_campaign=perfil"
+  status = 302
+
+[[redirects]]
+  from = "/tt/:codigo"
+  to = "/:codigo?utm_source=tiktok&utm_medium=comentario&utm_campaign=:codigo"
+  status = 302
+
+[[redirects]]
+  from = "/fb"
+  to = "/?utm_source=facebook&utm_medium=bio&utm_campaign=perfil"
+  status = 302
+
+[[redirects]]
+  from = "/fb/:codigo"
+  to = "/:codigo?utm_source=facebook&utm_medium=reels&utm_campaign=:codigo"
+  status = 302
+
+[[redirects]]
+  from = "/pin"
+  to = "/?utm_source=pinterest&utm_medium=bio&utm_campaign=perfil"
+  status = 302
+
+[[redirects]]
+  from = "/pin/:codigo"
+  to = "/:codigo?utm_source=pinterest&utm_medium=pin&utm_campaign=:codigo"
+  status = 302
+
 # Rotas curtas de produto (/01, /02, /15...) mantendo UTMs intactas.
 # Vale para qualquer código novo; arquivos que existem no site têm prioridade.
 [[redirects]]

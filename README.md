@@ -23,6 +23,16 @@ O CSV já vem com nome, contato, interesses e as colunas ocultas `utm_source`, `
 ---
 
 ## Rotas curtas e links com UTM prontos
+Links curtos para divulgar (já levam as UTMs sozinhos):
+
+| Rede | Bio | Produto (troque o código) |
+|---|---|---|
+| Instagram | `cuponsdanina.netlify.app/ig` | `cuponsdanina.netlify.app/ig/02` |
+| TikTok | `cuponsdanina.netlify.app/tt` | `cuponsdanina.netlify.app/tt/02` |
+| Facebook | `cuponsdanina.netlify.app/fb` | `cuponsdanina.netlify.app/fb/02` |
+| Pinterest | `cuponsdanina.netlify.app/pin` | `cuponsdanina.netlify.app/pin/02` |
+
+Versões completas:
 - **Bio TikTok:** `https://cuponsdanina.netlify.app/?utm_source=tiktok&utm_medium=bio&utm_campaign=perfil`
 - **Bio Instagram:** `https://cuponsdanina.netlify.app/?utm_source=instagram&utm_medium=bio&utm_campaign=perfil`
 - **Link direto destaque Regata (`#02`):** `https://cuponsdanina.netlify.app/02?utm_source=facebook&utm_medium=reels&utm_campaign=regata_bojo`
