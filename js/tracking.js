@@ -3,7 +3,7 @@
  * RASTREAMENTO, UTMs E CONSENTIMENTO LGPD — @cuponsdanina
  * ============================================================================
  * - Captura e preserva UTMs na sessão (sessionStorage) para atribuir cliques e CRM.
- * - Só carrega scripts de rastreamento (GA4, Meta, TikTok, Pinterest) após aceite LGPD.
+ * - Só carrega o Google Tag Manager (que contém GA4, Meta, TikTok e Pinterest) após aceite LGPD.
  * - Dispara eventos padronizados sem jamais bloquear o clique do usuário na Shopee.
  */
 (function () {
@@ -13,12 +13,8 @@
   const UTM_KEY = "cuponsdanina_utms_v1";
   const cfg = (window.NINA_CONFIG && window.NINA_CONFIG.tracking) || {};
 
-  let loaded = {
-    ga4: false,
-    meta: false,
-    tiktok: false,
-    pinterest: false
-  };
+  let gtmLoaded = false;
+  let pendingView = null;
 
   function logDebug(label, payload) {
     if (cfg.debug) {
@@ -50,6 +46,9 @@
     }
 
     let changed = false;
+    // Visita nova com outra origem: não mistura com a campanha anterior
+    if (params.get("utm_source") || params.get("src")) saved = {};
+
     keys.forEach((k) => {
       const val = params.get(k);
       if (val && val.trim()) {
@@ -112,138 +111,67 @@
   }
 
   /**
-   * Injeta scripts dinamicamente apenas para os IDs preenchidos em config.js
+   * Carrega o Tag Manager (só com aceite). As tags de cada plataforma ficam nele.
    */
-  function injectGA4(id) {
-    if (!id || loaded.ga4) return;
-    loaded.ga4 = true;
+  function loadTagManager() {
+    const id = (cfg.gtmId || "").trim();
+    if (!id || gtmLoaded || getConsent() !== "accepted") return;
+    gtmLoaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
     const s = document.createElement("script");
     s.async = true;
-    s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+    s.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(id);
     document.head.appendChild(s);
+    logDebug("Tag Manager carregado", id);
 
+    // Produto que já estava aberto quando a pessoa aceitou os cookies
+    if (pendingView) {
+      pushEvent(pendingView);
+      pendingView = null;
+    }
+  }
+
+  /**
+   * Envia um evento ao dataLayer. Sem aceite, nada é enviado.
+   */
+  function pushEvent(payload) {
+    logDebug(payload.event, payload);
+    if (getConsent() !== "accepted") return false;
     window.dataLayer = window.dataLayer || [];
-    window.gtag = function () {
-      window.dataLayer.push(arguments);
-    };
-    window.gtag("js", new Date());
-    window.gtag("config", id, { anonymize_ip: true });
-    logDebug("GA4 loaded", id);
+    window.dataLayer.push(payload);
+    return true;
   }
 
-  function injectMetaPixel(id) {
-    if (!id || loaded.meta) return;
-    loaded.meta = true;
-    !(function (f, b, e, v, n, t, s) {
-      if (f.fbq) return;
-      n = f.fbq = function () {
-        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-      };
-      if (!f._fbq) f._fbq = n;
-      n.push = n;
-      n.loaded = true;
-      n.version = "2.0";
-      n.queue = [];
-      t = b.createElement(e);
-      t.async = true;
-      t.src = v;
-      s = b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t, s);
-    })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+  /**
+   * Apaga os cookies de medição já gravados neste site
+   */
+  function clearTrackingCookies() {
+    const prefixes = ["_ga", "_gid", "_gcl", "_fbp", "_fbc", "_tt", "ttcsid", "_pin", "_derived_epik", "_epik"];
+    const host = window.location.hostname;
+    const domains = ["", "; domain=" + host, "; domain=." + host];
+    const parts = host.split(".");
+    if (parts.length > 2) domains.push("; domain=." + parts.slice(1).join("."));
 
-    window.fbq("init", id);
-    window.fbq("track", "PageView");
-    logDebug("Meta Pixel loaded", id);
+    document.cookie.split(";").forEach((item) => {
+      const name = item.split("=")[0].trim();
+      if (!prefixes.some((p) => name.indexOf(p) === 0)) return;
+      domains.forEach((d) => {
+        document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/" + d;
+      });
+    });
   }
 
-  function injectTikTokPixel(id) {
-    if (!id || loaded.tiktok) return;
-    loaded.tiktok = true;
-    !(function (w, d, t) {
-      w.TiktokAnalyticsObject = t;
-      var ttq = (w[t] = w[t] || []);
-      ttq.methods = [
-        "page",
-        "track",
-        "identify",
-        "instances",
-        "debug",
-        "on",
-        "off",
-        "once",
-        "ready",
-        "alias",
-        "group",
-        "enableCookie",
-        "disableCookie"
-      ];
-      ttq.setAndDefer = function (target, method) {
-        target[method] = function () {
-          target.push([method].concat(Array.prototype.slice.call(arguments, 0)));
-        };
-      };
-      for (var i = 0; i < ttq.methods.length; i++) {
-        ttq.setAndDefer(ttq, ttq.methods[i]);
-      }
-      ttq.instance = function (name) {
-        var inst = ttq._i[name] || [];
-        for (var n = 0; n < ttq.methods.length; n++) {
-          ttq.setAndDefer(inst, ttq.methods[n]);
-        }
-        return inst;
-      };
-      ttq.load = function (pixelId, opts) {
-        var url = "https://analytics.tiktok.com/i18n/pixel/events.js";
-        ttq._i = ttq._i || {};
-        ttq._i[pixelId] = [];
-        ttq._i[pixelId]._u = url;
-        ttq._t = ttq._t || {};
-        ttq._t[pixelId] = +new Date();
-        ttq._o = ttq._o || {};
-        ttq._o[pixelId] = opts || {};
-        var script = d.createElement("script");
-        script.type = "text/javascript";
-        script.async = true;
-        script.src = url + "?sdkid=" + encodeURIComponent(pixelId) + "&lib=" + t;
-        var first = d.getElementsByTagName("script")[0];
-        first.parentNode.insertBefore(script, first);
-      };
-      ttq.load(id);
-      ttq.page();
-    })(window, document, "ttq");
-    logDebug("TikTok Pixel loaded", id);
-  }
-
-  function injectPinterestTag(id) {
-    if (!id || loaded.pinterest) return;
-    loaded.pinterest = true;
-    !(function (e) {
-      if (!window.pintrk) {
-        window.pintrk = function () {
-          window.pintrk.queue.push(Array.prototype.slice.call(arguments));
-        };
-        var n = window.pintrk;
-        n.queue = [];
-        n.version = "3.0";
-        var t = document.createElement("script");
-        t.async = true;
-        t.src = e;
-        var r = document.getElementsByTagName("script")[0];
-        r.parentNode.insertBefore(t, r);
-      }
-    })("https://s.pinimg.com/ct/core.js");
-
-    window.pintrk("load", id);
-    window.pintrk("page");
-    logDebug("Pinterest Tag loaded", id);
-  }
-
-  function loadAllConfiguredPixels() {
-    if (getConsent() !== "accepted") return;
-    injectGA4((cfg.ga4Id || "").trim());
-    injectMetaPixel((cfg.metaPixelId || "").trim());
-    injectTikTokPixel((cfg.tiktokPixelId || "").trim());
-    injectPinterestTag((cfg.pinterestTagId || "").trim());
+  /**
+   * Rede de origem da visita: define o link de afiliado e o relatório por rede
+   */
+  function getNetwork() {
+    const src = String(getUtms().utm_source || "").toLowerCase();
+    if (src === "ig" || src.includes("instagram")) return "instagram";
+    if (src.includes("tiktok")) return "tiktok";
+    if (src === "fb" || src.includes("facebook")) return "facebook";
+    if (src === "pin" || src.includes("pinterest")) return "pinterest";
+    return "outros";
   }
 
   function parsePriceNumber(priceStr) {
@@ -257,164 +185,57 @@
   }
 
   /**
-   * Eventos padronizados
+   * Eventos padronizados (nomes usados pelos acionadores do Tag Manager)
+   * Nunca incluir aqui nome, WhatsApp ou e-mail de quem visita.
    */
-  function trackProductClick(product, placement) {
-    const utms = getUtms();
-    const value = parsePriceNumber(product.preco_ref);
-    const payload = {
-      codigo: product.codigo,
-      slug: product.slug,
-      titulo: product.titulo,
-      categoria: product.categoria,
-      preco_ref: value,
-      placement: placement || "grid",
-      utm_source: utms.utm_source || "direct",
-      utm_campaign: utms.utm_campaign || "",
-      utm_content: utms.utm_content || ""
+  function productPayload(event, product, placement) {
+    return {
+      event: event,
+      product_code: product.codigo,
+      product_name: product.titulo,
+      product_category: product.categoria,
+      product_price: parsePriceNumber(product.preco_ref), // informativo, não é receita
+      placement: placement || "catalog",
+      network: getNetwork()
     };
+  }
 
-    logDebug("trackProductClick", payload);
-    if (getConsent() !== "accepted") return;
+  function trackProductView(product) {
+    const payload = productPayload("view_item", product, "spotlight");
+    if (!pushEvent(payload) && !getConsent()) pendingView = payload;
+  }
 
-    if (typeof window.gtag === "function") {
-      window.gtag("event", "select_item", {
-        item_list_name: payload.placement,
-        items: [
-          {
-            item_id: product.codigo,
-            item_name: product.titulo,
-            item_category: product.categoria,
-            price: value
-          }
-        ],
-        utm_source: payload.utm_source
-      });
-    }
+  function trackProductClick(product, placement) {
+    pushEvent(productPayload("shopee_click", product, placement));
+  }
 
-    if (typeof window.fbq === "function") {
-      window.fbq("track", "ViewContent", {
-        content_ids: [product.slug],
-        content_name: product.titulo,
-        content_category: product.categoria,
-        content_type: "product",
-        value: value,
-        currency: "BRL"
-      });
-      window.fbq("trackCustom", "CliqueProduto", payload);
-    }
-
-    if (window.ttq && typeof window.ttq.track === "function") {
-      window.ttq.track("ViewContent", {
-        content_id: product.slug,
-        content_name: product.titulo,
-        content_category: product.categoria,
-        value: value,
-        currency: "BRL"
-      });
-      window.ttq.track("ClickButton", {
-        content_id: product.slug,
-        content_name: product.titulo
-      });
-    }
-
-    if (typeof window.pintrk === "function") {
-      window.pintrk("track", "lead", {
-        lead_type: "product_click_" + product.categoria.toLowerCase(),
-        product_id: product.codigo,
-        product_name: product.titulo,
-        value: value,
-        currency: "BRL"
-      });
-    }
+  function trackShare(product) {
+    pushEvent(productPayload("share", product, "copy_link"));
   }
 
   function trackVipClick(mode) {
-    const utms = getUtms();
-    const payload = {
-      canal: "whatsapp_vip",
-      mode: mode || "direct",
-      utm_source: utms.utm_source || "direct"
-    };
-    logDebug("trackVipClick", payload);
-    if (getConsent() !== "accepted") return;
-
-    if (typeof window.gtag === "function") {
-      window.gtag("event", "join_group", {
-        group_id: "whatsapp_vip",
-        method: payload.mode
-      });
-    }
-    if (typeof window.fbq === "function") {
-      window.fbq("track", "Lead", { content_name: "Grupo VIP WhatsApp", content_category: "CRM" });
-    }
-    if (window.ttq && typeof window.ttq.track === "function") {
-      window.ttq.track("ClickButton", { content_name: "Grupo VIP WhatsApp" });
-    }
-    if (typeof window.pintrk === "function") {
-      window.pintrk("track", "lead", { lead_type: "whatsapp_vip" });
-    }
+    pushEvent({ event: "vip_click", placement: mode || "direct", network: getNetwork() });
   }
 
   function trackCrmSubmit(interests) {
-    const utms = getUtms();
-    const payload = {
-      interesses: interests || [],
-      utm_source: utms.utm_source || "direct",
-      produto_origem: utms.p || ""
-    };
-    logDebug("trackCrmSubmit", payload);
-    if (getConsent() !== "accepted") return;
-
-    if (typeof window.gtag === "function") {
-      window.gtag("event", "generate_lead", {
-        lead_source: payload.utm_source,
-        interests: (interests || []).join(", ")
-      });
-    }
-    if (typeof window.fbq === "function") {
-      window.fbq("track", "CompleteRegistration", {
-        content_name: "CRM Cupons da Nina",
-        status: true
-      });
-    }
-    if (window.ttq && typeof window.ttq.track === "function") {
-      window.ttq.track("CompleteRegistration", { content_name: "CRM Cupons da Nina" });
-    }
-    if (typeof window.pintrk === "function") {
-      window.pintrk("track", "signup", { lead_type: "crm_form" });
-    }
+    pushEvent({
+      event: "generate_lead",
+      interests: (interests || []).join(", ") || "Geral",
+      product_code: getUtms().p || "",
+      placement: "crm_form",
+      network: getNetwork()
+    });
   }
 
   function trackSearch(term, count) {
     if (!term || term.length < 2) return;
-    logDebug("trackSearch", { term, count });
-    if (getConsent() !== "accepted") return;
-
-    if (typeof window.gtag === "function") {
-      window.gtag("event", "search", { search_term: term, results_count: count });
-    }
-    if (typeof window.fbq === "function") {
-      window.fbq("track", "Search", { search_string: term });
-    }
-    if (window.ttq && typeof window.ttq.track === "function") {
-      window.ttq.track("Search", { query: term });
-    }
-    if (typeof window.pintrk === "function") {
-      window.pintrk("track", "search", { search_query: term });
-    }
+    // Descarta e-mail ou telefone digitado por engano na busca
+    if (term.includes("@") || term.replace(/\D/g, "").length >= 8) return;
+    pushEvent({ event: "search", search_term: term.slice(0, 80), results_count: count, network: getNetwork() });
   }
 
   function trackCategoryFilter(category) {
-    logDebug("trackCategoryFilter", { category });
-    if (getConsent() !== "accepted") return;
-
-    if (typeof window.gtag === "function") {
-      window.gtag("event", "filter_category", { category: category });
-    }
-    if (typeof window.fbq === "function") {
-      window.fbq("trackCustom", "FiltroCategoria", { categoria: category });
-    }
+    pushEvent({ event: "filter_category", filter_category: category, network: getNetwork() });
   }
 
   /**
@@ -444,7 +265,7 @@
 
     const current = getConsent();
     if (current === "accepted") {
-      loadAllConfiguredPixels();
+      loadTagManager();
     } else if (!current) {
       // Pequeno atraso para não atrapalhar a primeira pintura da vitrine
       setTimeout(showBanner, 450);
@@ -454,14 +275,18 @@
       acceptBtn.addEventListener("click", function () {
         setConsent("accepted");
         hideBanner();
-        loadAllConfiguredPixels();
+        loadTagManager();
       });
     }
 
     if (essentialBtn) {
       essentialBtn.addEventListener("click", function () {
         setConsent("essential");
+        pendingView = null;
         hideBanner();
+        clearTrackingCookies();
+        // Se as tags já estavam ativas, recarrega para desligá-las de fato
+        if (gtmLoaded) window.location.reload();
       });
     }
 
@@ -484,9 +309,12 @@
 
   window.NinaTrack = {
     getUtms,
+    getNetwork,
     getConsent,
     clearConsent,
+    trackProductView,
     trackProductClick,
+    trackShare,
     trackVipClick,
     trackCrmSubmit,
     trackSearch,

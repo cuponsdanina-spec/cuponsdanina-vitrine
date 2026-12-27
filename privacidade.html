@@ -35,7 +35,7 @@
           <strong>Dados fornecidos voluntariamente no formulário VIP:</strong> nome, WhatsApp ou e-mail e categorias de interesse. Usamos essas informações exclusivamente para enviar avisos de cupons, reposição de estoque e novidades da vitrine, mediante seu consentimento expresso (Art. 7º, I da LGPD).
         </li>
         <li>
-          <strong>Dados de navegação e cookies (apenas com seu aceite):</strong> quando você aceita os cookies no banner da página, podemos utilizar ferramentas de análise e mensuração como Google Analytics 4 (GA4), Meta Pixel, TikTok Pixel e Pinterest Tag para entender quais produtos e categorias geram mais interesse e criar públicos de anúncios relevantes.
+          <strong>Dados de navegação e cookies (apenas com seu aceite):</strong> quando você aceita os cookies no banner da página, carregamos o Google Tag Manager, que ativa ferramentas de análise e mensuração como Google Analytics 4 (GA4), Meta Pixel, TikTok Pixel e Pinterest Tag para entender quais produtos e categorias geram mais interesse e criar públicos de anúncios relevantes. Nome, WhatsApp e e-mail do formulário não são enviados a essas ferramentas.
         </li>
         <li>
           <strong>Parâmetros de origem (UTM):</strong> registramos de forma agregada qual rede social ou vídeo trouxe sua visita para melhorar nossa curadoria de conteúdo.
@@ -44,7 +44,7 @@
 
       <h2>3. Controle de cookies e revogação</h2>
       <p>
-        Nenhum pixel de marketing é carregado antes da sua autorização no banner de cookies. Você pode alterar ou revogar sua preferência a qualquer momento clicando no botão abaixo ou em <em>"Gerenciar cookies"</em> no rodapé da página inicial.
+        Nem o Google Tag Manager nem os pixels de marketing são carregados antes da sua autorização no banner de cookies. Você pode alterar ou revogar sua preferência a qualquer momento clicando no botão abaixo ou em <em>"Gerenciar cookies"</em> no rodapé da página inicial.
       </p>
       <p>
         <button type="button" class="btn-secondary" id="reset-consent-btn">
@@ -75,6 +75,14 @@
         try {
           localStorage.removeItem("cuponsdanina_consent_v1");
         } catch (_) {}
+        // Apaga também os cookies de medição já gravados
+        document.cookie.split(";").forEach(function (item) {
+          const name = item.split("=")[0].trim();
+          if (!/^(_ga|_gid|_gcl|_fbp|_fbc|_tt|ttcsid|_pin|_derived_epik|_epik)/.test(name)) return;
+          ["", "; domain=" + location.hostname, "; domain=." + location.hostname].forEach(function (d) {
+            document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/" + d;
+          });
+        });
         if (toast) {
           toast.textContent = "Preferências limpas! Ao voltar à vitrine, você poderá escolher novamente.";
           toast.classList.add("is-visible");

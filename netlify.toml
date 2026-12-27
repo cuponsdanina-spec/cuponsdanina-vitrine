@@ -2,34 +2,10 @@
 # NETLIFY CONFIG — @cuponsdanina
 # ============================================================================
 
-# Rotas curtas de produto (/01, /02, /03...) mantendo UTMs intactas
+# Rotas curtas de produto (/01, /02, /15...) mantendo UTMs intactas.
+# Vale para qualquer código novo; arquivos que existem no site têm prioridade.
 [[redirects]]
-  from = "/01"
-  to = "/index.html"
-  status = 200
-
-[[redirects]]
-  from = "/1"
-  to = "/index.html"
-  status = 200
-
-[[redirects]]
-  from = "/02"
-  to = "/index.html"
-  status = 200
-
-[[redirects]]
-  from = "/2"
-  to = "/index.html"
-  status = 200
-
-[[redirects]]
-  from = "/03"
-  to = "/index.html"
-  status = 200
-
-[[redirects]]
-  from = "/3"
+  from = "/:codigo"
   to = "/index.html"
   status = 200
 

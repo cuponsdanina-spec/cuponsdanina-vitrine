@@ -34,12 +34,11 @@ window.NINA_CONFIG = {
     shopee: "" // Cole aqui o link da sua Vitrine / Perfil Shopee Vídeos quando quiser exibir
   },
 
-  // IDs de Rastreamento e Públicos (carregados apenas após consentimento LGPD)
+  // Rastreamento: um único Tag Manager, carregado apenas após o aceite de cookies.
+  // GA4, Meta, TikTok e Pinterest são configurados DENTRO do Tag Manager.
+  // Não cole pixels aqui nem no HTML, senão os eventos contam em dobro.
   tracking: {
-    ga4Id: "",           // Ex.: "G-XXXXXXXXXX"
-    metaPixelId: "",     // Ex.: "123456789012345"
-    tiktokPixelId: "",   // Ex.: "CXXXXXXXXXXXXXXXXX"
-    pinterestTagId: "",  // Ex.: "261XXXXXXXXXX"
+    gtmId: "GTM-W52R855R",
     debug: false         // Mude para true para ver todos os eventos no Console (F12)
   },
 

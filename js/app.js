@@ -14,6 +14,9 @@
   const config = window.NINA_CONFIG || {};
   const track = window.NinaTrack || {
     getUtms: () => ({}),
+    getNetwork: () => "outros",
+    trackProductView: () => {},
+    trackShare: () => {},
     trackProductClick: () => {},
     trackVipClick: () => {},
     trackCrmSubmit: () => {},
@@ -161,12 +164,21 @@
   }
 
   /**
+   * Link de afiliado da rede de onde a pessoa veio (cada um tem seu sub_id na Shopee)
+   */
+  function affiliateLink(product) {
+    const links = product.links || {};
+    return String(links[track.getNetwork()] || links.outros || product.link_afiliado || "").trim();
+  }
+
+  /**
    * Gera HTML de um card de produto (normal ou spotlight)
    */
   function buildProductCard(product, isSpotlight) {
     const placement = isSpotlight ? "spotlight" : "catalog";
-    const safeLink = escapeHtml(product.link_afiliado);
-    const hasLink = Boolean(product.link_afiliado && product.link_afiliado.trim());
+    const link = affiliateLink(product);
+    const safeLink = escapeHtml(link);
+    const hasLink = Boolean(link);
     const badgeHtml = product.badge
       ? `<span class="badge-highlight">${escapeHtml(product.badge)}</span>`
       : "";
@@ -257,6 +269,7 @@
 
     slot.innerHTML = buildProductCard(found, true);
     wrap.hidden = false;
+    track.trackProductView(found);
   }
 
   /**
@@ -349,6 +362,8 @@
       const shareBtn = e.target.closest("button[data-share-code]");
       if (shareBtn) {
         const code = shareBtn.getAttribute("data-share-code");
+        const shared = allProducts.find((p) => p.codigo === code);
+        if (shared) track.trackShare(shared);
         const baseUrl = window.location.origin + window.location.pathname.replace(/index\.html$/, "");
         const shareUrl = `${baseUrl}?p=${code}`;
         if (navigator.clipboard && navigator.clipboard.writeText) {
